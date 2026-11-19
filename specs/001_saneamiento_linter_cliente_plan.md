@@ -20,8 +20,8 @@ El análisis estático actual en `client` reporta 5 errores derivados de violaci
 
 | Archivo / Ruta | Acción (`CREAR` / `MODIFICAR`) | Responsabilidad Técnica | Requisitos Cubiertos (`RF-XX`) |
 | :--- | :--- | :--- | :--- |
-| `client/src/components/TaskModal.tsx` | `MODIFICAR` | Reemplazar sincronización por `useEffect` con inicialización declarativa basada en clave/props y tipar `points` estrictamente con `Task['points']` | `RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-05` |
-| `client/tests/tasks.spec.ts` | `MODIFICAR` | Agregar aserciones de visibilidad para las variables declaradas `modalHeading` y `sectionHoy` | `RF-01`, `RF-02` |
+| `client/src/components/TaskModal.tsx` | `MODIFICAR` | Reemplazar sincronización por `useEffect` con inicialización declarativa basada en clave/props y tipar `points` estrictamente con `Task['points']` | `001-RF-01`, `001-RF-02`, `001-RF-03`, `001-RF-04`, `001-RF-05` |
+| `client/tests/tasks.spec.ts` | `MODIFICAR` | Agregar aserciones de visibilidad para las variables declaradas `modalHeading` y `sectionHoy` | `001-RF-01`, `001-RF-02` |
 
 ## 3. Contratos, Firmas y Modelo de Datos
 
@@ -56,23 +56,23 @@ const [timeStr, setTimeStr] = useState(() => (task?.dueDate ? formatISOTime(task
 - **Decisión 1: Inicialización declarativa mediante subcomponente con `key` en lugar de `useEffect` con `setState` manual.**
   - *Alternativa descartada:* Desactivar la regla `react-hooks/set-state-in-effect` con comentarios `// eslint-disable-next-line`. Descartada absolutamente porque viola la Constitución (anti-reward-hacking y prohibición explícita de `react-hooks/set-state-in-effect` en Sección D).
 - **Decisión 2: Tipado estricto con `Task['points']` importado de `@brienne/shared`.**
-  - *Alternativa descartada:* Desactivar la regla `@typescript-eslint/no-explicit-any` en la configuración de ESLint. Descartada por violar RNF-01 y degradar la seguridad de tipos del monorepo.
+  - *Alternativa descartada:* Desactivar la regla `@typescript-eslint/no-explicit-any` en la configuración de ESLint. Descartada por violar 001-RNF-01 y degradar la seguridad de tipos del monorepo.
 - **Decisión 3: Incorporar aserciones de visibilidad sobre `modalHeading` y `sectionHoy` en los tests de Playwright.**
-  - *Alternativa descartada:* Eliminar las variables o renombrarlas con prefijo `_`. Descartada porque verificar que el encabezado del modal y la sección de la agenda sean visibles agrega valor determinista a la validación de `RF-02`.
+  - *Alternativa descartada:* Eliminar las variables o renombrarlas con prefijo `_`. Descartada porque verificar que el encabezado del modal y la sección de la agenda sean visibles agrega valor determinista a la validación de `001-RF-02`.
 
 ## 5. Secuencia de Tareas Atómicas (TDD: Test en Rojo -> Código -> Test en Verde)
 
 _Regla para el Agente Implementador: Ejecuta UNA tarea a la vez en orden de dependencia. Primero verifica el estado de falla, luego escribe el código mínimo hasta pasar._
 
-- [ ] **T1. Saneamiento de variables no utilizadas en suite E2E de Playwright** (`RF-01`, `RF-02`)
+- [ ] **T1. Saneamiento de variables no utilizadas en suite E2E de Playwright** (`001-RF-01`, `001-RF-02`)
   - _Archivos:_ `client/tests/tasks.spec.ts`
   - _Hecho cuando:_ Se agregan las aserciones `await expect(modalHeading).toBeVisible()` y `await expect(sectionHoy).toBeVisible()`, reduciendo las infracciones de linting de 5 a 3.
-- [ ] **T2. Tipado estricto de puntos de esfuerzo en mutaciones de tareas** (`RF-01`)
+- [ ] **T2. Tipado estricto de puntos de esfuerzo en mutaciones de tareas** (`001-RF-01`)
   - _Archivos:_ `client/src/components/TaskModal.tsx`
   - _Hecho cuando:_ Se reemplazan las aserciones `points as any` por el tipo `Task['points']` importado de `@brienne/shared`, reduciendo las infracciones de linting de 3 a 1.
-- [ ] **T3. Refactorización reactiva sin efectos secundarios del formulario del modal** (`RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-05`)
+- [ ] **T3. Refactorización reactiva sin efectos secundarios del formulario del modal** (`001-RF-01`, `001-RF-02`, `001-RF-03`, `001-RF-04`, `001-RF-05`)
   - _Archivos:_ `client/src/components/TaskModal.tsx`
-  - _Hecho cuando:_ Se extrae la estructura interna a un subcomponente gobernado por `key={selectedTaskId ?? 'create'}` eliminando el `useEffect` que causa `react-hooks/set-state-in-effect`, logrando que `direnv exec . pnpm --filter client lint` termine con código de salida `0` (`CHK-01` en verde).
-- [ ] **T4. Verificación integral de no regresión y sellado de la tarea** (`RF-01`, `RF-02`, `RF-03`, `RF-04`, `RF-05`)
+  - _Hecho cuando:_ Se extrae la estructura interna a un subcomponente gobernado por `key={selectedTaskId ?? 'create'}` eliminando el `useEffect` que causa `react-hooks/set-state-in-effect`, logrando que `direnv exec . pnpm --filter client lint` termine con código de salida `0` (`001-CHK-01` en verde).
+- [ ] **T4. Verificación integral de no regresión y sellado de la tarea** (`001-RF-01`, `001-RF-02`, `001-RF-03`, `001-RF-04`, `001-RF-05`)
   - _Archivos:_ `client/src/components/TaskModal.tsx`, `client/tests/tasks.spec.ts`
-  - _Hecho cuando:_ El comando `.seb/bin/seb verify saneamiento_linter_cliente` reporta el 100% de los controles (`CHK-01` a `CHK-99`) en estado `[PASA]`.
+  - _Hecho cuando:_ El comando `.seb/bin/seb verify saneamiento_linter_cliente` reporta el 100% de los controles (`001-CHK-01` a `001-CHK-99`) en estado `[PASA]`.

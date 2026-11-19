@@ -14,9 +14,9 @@ Se implementa un catálogo global de categorías con CRUD completo, siguiendo la
 
 3. **Transporte HTTP fino en `server/src/controllers/category.controller.ts`:** Único lugar donde `DomainError` se traduce a códigos (`VALIDATION → 400`, `DUPLICATE_NAME → 409`, `NOT_FOUND → 404`) con payload `{ "error": string }` (Sección E).
 
-4. **Integridad en persistencia:** El modelo Mongoose `Category` declara un índice único sobre `nameKey` (nombre recortado en minúsculas), de modo que la unicidad global exigida por RF-05/CL-08 se garantiza en la base de datos ante escrituras concurrentes, y no solo con una verificación previa en aplicación.
+4. **Integridad en persistencia:** El modelo Mongoose `Category` declara un índice único sobre `nameKey` (nombre recortado en minúsculas), de modo que la unicidad global exigida por 005-RF-05/005-CL-08 se garantiza en la base de datos ante escrituras concurrentes, y no solo con una verificación previa en aplicación.
 
-5. **Frontend:** Estado del servidor vía TanStack Query (`useCategories`), estado de UI de apertura en Zustand (`uiStore`), y **borradores de edición en estado local del componente** (`CategoryModal`) para cumplir RF-09. Los drafts viven en `useState` y se descartan al desmontar el modal. El selector de categoría del `TaskModal` reemplaza los botones hardcodeados actuales.
+5. **Frontend:** Estado del servidor vía TanStack Query (`useCategories`), estado de UI de apertura en Zustand (`uiStore`), y **borradores de edición en estado local del componente** (`CategoryModal`) para cumplir 005-RF-09. Los drafts viven en `useState` y se descartan al desmontar el modal. El selector de categoría del `TaskModal` reemplaza los botones hardcodeados actuales.
 
 Sin nuevas dependencias: tests del servidor con `vitest` (ya instalado), E2E del cliente con `Playwright` (ya instalado), validación compartida con `zod` (ya instalado). El cliente no tiene runner de unit tests propio, por lo que toda verificación de UI se hace vía E2E.
 
@@ -24,32 +24,32 @@ Sin nuevas dependencias: tests del servidor con `vitest` (ya instalado), E2E del
 
 | Archivo / Ruta                                       | Acción (`CREAR` / `MODIFICAR`) | Responsabilidad Técnica                                                                                     | Requisitos Cubiertos (`RF-XX`)                           |
 | :--------------------------------------------------- | :----------------------------- | :---------------------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
-| `shared/src/category.schema.ts`                      | `CREAR`                        | Esquema Zod, `CATEGORY_COLORS` (5 hex), `CATEGORY_ERRORS` (mensajes exactos), DTOs de creación/edición      | `RF-01`, `RF-02`, `RF-05`, `RF-06`, `RF-07`, `RF-08`     |
-| `shared/src/index.ts`                                | `MODIFICAR`                    | Re-exportar `category.schema`                                                                               | `RF-01` a `RF-08`                                        |
-| `shared/src/task.schema.ts`                          | `MODIFICAR`                    | Agregar `categoryId: z.string().nullable().default(null)`                                                   | `RF-10`                                                  |
-| `server/src/models/Category.ts`                      | `CREAR`                        | Modelo Mongoose con índice único sobre `nameKey` y enum de color                                            | `RF-05`, `CL-08`                                         |
-| `server/src/models/Category.spec.ts`                 | `CREAR`                        | Test determinista del índice único y campos del modelo                                                      | `RF-05`, `CL-08`                                         |
-| `server/src/models/Task.ts`                          | `MODIFICAR`                    | Campo `categoryId` (String, default `null`)                                                                 | `RF-03`, `RF-10`                                         |
-| `server/src/services/errors.ts`                      | `CREAR`                        | `DomainError` y `DomainErrorCode` (agnóstico de HTTP)                                                       | `RNF-01`                                                 |
-| `server/src/services/category.service.ts`            | `CREAR`                        | Normalización, validación, CRUD, unicidad y desvinculación de tareas                                        | `RF-01` a `RF-05`, `RNF-01`, `RNF-02`                    |
-| `server/src/services/category.service.spec.ts`       | `CREAR`                        | Tests unitarios de dominio (mocks modulares de modelos)                                                     | `RF-01` a `RF-05`, `CL-01` a `CL-09`, `RNF-01`, `RNF-02` |
-| `server/src/services/task.service.ts`                | `MODIFICAR`                    | Validar `categoryId` existente antes de crear/editar tarea                                                  | `RF-10`                                                  |
-| `server/src/services/task.service.spec.ts`           | `MODIFICAR`                    | Tests de categoría inexistente y de tarea sin categoría                                                     | `RF-10`, `CL-10`                                         |
-| `server/src/controllers/category.controller.ts`      | `CREAR`                        | Mapeo `DomainError → 400/404/409`, respuestas `201/200/204`                                                 | `RF-03`, `RF-05` a `RF-08`, `RNF-01`, `CL-07`            |
-| `server/src/controllers/category.controller.spec.ts` | `CREAR`                        | Tests de códigos HTTP y payloads con `req/res` falsos                                                       | `RF-05` a `RF-08`, `RNF-01`, `CL-07`                     |
-| `server/src/controllers/task.controller.ts`          | `MODIFICAR`                    | Traducir `DomainError` a `400` con su mensaje exacto                                                        | `RF-10`                                                  |
-| `server/src/controllers/task.controller.spec.ts`     | `CREAR`                        | Test del `400` con mensaje "Categoría inexistente"                                                          | `RF-10`                                                  |
-| `server/src/routes/category.routes.ts`               | `CREAR`                        | Router CRUD montado tras `requireAuth`                                                                      | `RNF-02`                                                 |
-| `server/src/routes/category.routes.spec.ts`          | `CREAR`                        | Test de presencia de `requireAuth` en el stack del router                                                   | `RNF-02`                                                 |
-| `server/src/index.ts`                                | `MODIFICAR`                    | Montar `app.use('/api/categories', categoryRoutes)`                                                         | `RNF-02`                                                 |
-| `client/src/api/categoriesApi.ts`                    | `CREAR`                        | Cliente fetch tipado que propaga `payload.error` como mensaje                                               | `RF-05` a `RF-08`                                        |
-| `client/src/hooks/useCategories.ts`                  | `CREAR`                        | Hooks TanStack Query con invalidación de caché                                                              | `RF-04`                                                  |
-| `client/src/components/CategoryModal.tsx`            | `CREAR`                        | Modal CRUD Mondrian: lista, crear, editar, confirmar borrado, paleta de 5 colores y borradores locales      | `RF-01` a `RF-09`, `CL-01` a `CL-05`                     |
-| `client/src/store/uiStore.ts`                        | `MODIFICAR`                    | `isCategoryModalOpen`, `openCategoryModal`, `closeCategoryModal`                                            | `RF-09`                                                  |
-| `client/src/components/Sidebar.tsx`                  | `MODIFICAR`                    | Botón `aria-label="Categorías"` (icono `category`)                                                          | `RF-01`                                                  |
-| `client/src/App.tsx`                                 | `MODIFICAR`                    | Renderizar `CategoryModal`                                                                                  | `RF-01`                                                  |
-| `client/src/components/TaskModal.tsx`                | `MODIFICAR`                    | Selector dinámico de categoría (chips con color + "SIN CATEGORÍA") y muestra del mensaje de error de la API | `RF-04`, `RF-10`, `CL-10`                                |
-| `client/tests/categories.spec.ts`                    | `CREAR`                        | Suite E2E con `page.route()` para los flujos de categoría                                                   | `RF-01` a `RF-10`, `RNF-02`                              |
+| `shared/src/category.schema.ts`                      | `CREAR`                        | Esquema Zod, `CATEGORY_COLORS` (5 hex), `CATEGORY_ERRORS` (mensajes exactos), DTOs de creación/edición      | `005-RF-01`, `005-RF-02`, `005-RF-05`, `005-RF-06`, `005-RF-07`, `005-RF-08`     |
+| `shared/src/index.ts`                                | `MODIFICAR`                    | Re-exportar `category.schema`                                                                               | `005-RF-01` a `005-RF-08`                                        |
+| `shared/src/task.schema.ts`                          | `MODIFICAR`                    | Agregar `categoryId: z.string().nullable().default(null)`                                                   | `005-RF-10`                                                  |
+| `server/src/models/Category.ts`                      | `CREAR`                        | Modelo Mongoose con índice único sobre `nameKey` y enum de color                                            | `005-RF-05`, `005-CL-08`                                         |
+| `server/src/models/Category.spec.ts`                 | `CREAR`                        | Test determinista del índice único y campos del modelo                                                      | `005-RF-05`, `005-CL-08`                                         |
+| `server/src/models/Task.ts`                          | `MODIFICAR`                    | Campo `categoryId` (String, default `null`)                                                                 | `005-RF-03`, `005-RF-10`                                         |
+| `server/src/services/errors.ts`                      | `CREAR`                        | `DomainError` y `DomainErrorCode` (agnóstico de HTTP)                                                       | `005-RNF-01`                                                 |
+| `server/src/services/category.service.ts`            | `CREAR`                        | Normalización, validación, CRUD, unicidad y desvinculación de tareas                                        | `005-RF-01` a `005-RF-05`, `005-RNF-01`, `005-RNF-02`                    |
+| `server/src/services/category.service.spec.ts`       | `CREAR`                        | Tests unitarios de dominio (mocks modulares de modelos)                                                     | `005-RF-01` a `005-RF-05`, `005-CL-01` a `005-CL-09`, `005-RNF-01`, `005-RNF-02` |
+| `server/src/services/task.service.ts`                | `MODIFICAR`                    | Validar `categoryId` existente antes de crear/editar tarea                                                  | `005-RF-10`                                                  |
+| `server/src/services/task.service.spec.ts`           | `MODIFICAR`                    | Tests de categoría inexistente y de tarea sin categoría                                                     | `005-RF-10`, `005-CL-10`                                         |
+| `server/src/controllers/category.controller.ts`      | `CREAR`                        | Mapeo `DomainError → 400/404/409`, respuestas `201/200/204`                                                 | `005-RF-03`, `005-RF-05` a `005-RF-08`, `005-RNF-01`, `005-CL-07`            |
+| `server/src/controllers/category.controller.spec.ts` | `CREAR`                        | Tests de códigos HTTP y payloads con `req/res` falsos                                                       | `005-RF-05` a `005-RF-08`, `005-RNF-01`, `005-CL-07`                     |
+| `server/src/controllers/task.controller.ts`          | `MODIFICAR`                    | Traducir `DomainError` a `400` con su mensaje exacto                                                        | `005-RF-10`                                                  |
+| `server/src/controllers/task.controller.spec.ts`     | `CREAR`                        | Test del `400` con mensaje "Categoría inexistente"                                                          | `005-RF-10`                                                  |
+| `server/src/routes/category.routes.ts`               | `CREAR`                        | Router CRUD montado tras `requireAuth`                                                                      | `005-RNF-02`                                                 |
+| `server/src/routes/category.routes.spec.ts`          | `CREAR`                        | Test de presencia de `requireAuth` en el stack del router                                                   | `005-RNF-02`                                                 |
+| `server/src/index.ts`                                | `MODIFICAR`                    | Montar `app.use('/api/categories', categoryRoutes)`                                                         | `005-RNF-02`                                                 |
+| `client/src/api/categoriesApi.ts`                    | `CREAR`                        | Cliente fetch tipado que propaga `payload.error` como mensaje                                               | `005-RF-05` a `005-RF-08`                                        |
+| `client/src/hooks/useCategories.ts`                  | `CREAR`                        | Hooks TanStack Query con invalidación de caché                                                              | `005-RF-04`                                                  |
+| `client/src/components/CategoryModal.tsx`            | `CREAR`                        | Modal CRUD Mondrian: lista, crear, editar, confirmar borrado, paleta de 5 colores y borradores locales      | `005-RF-01` a `005-RF-09`, `005-CL-01` a `005-CL-05`                     |
+| `client/src/store/uiStore.ts`                        | `MODIFICAR`                    | `isCategoryModalOpen`, `openCategoryModal`, `closeCategoryModal`                                            | `005-RF-09`                                                  |
+| `client/src/components/Sidebar.tsx`                  | `MODIFICAR`                    | Botón `aria-label="Categorías"` (icono `category`)                                                          | `005-RF-01`                                                  |
+| `client/src/App.tsx`                                 | `MODIFICAR`                    | Renderizar `CategoryModal`                                                                                  | `005-RF-01`                                                  |
+| `client/src/components/TaskModal.tsx`                | `MODIFICAR`                    | Selector dinámico de categoría (chips con color + "SIN CATEGORÍA") y muestra del mensaje de error de la API | `005-RF-04`, `005-RF-10`, `005-CL-10`                                |
+| `client/tests/categories.spec.ts`                    | `CREAR`                        | Suite E2E con `page.route()` para los flujos de categoría                                                   | `005-RF-01` a `005-RF-10`, `005-RNF-02`                              |
 
 ## 3. Contratos, Firmas y Modelo de Datos
 
@@ -151,7 +151,7 @@ Mapeo exclusivo del controlador (única capa que conoce HTTP):
 | `DomainError.code`   | HTTP                        | Uso                                                                       |
 | :------------------- | :-------------------------- | :------------------------------------------------------------------------ |
 | `VALIDATION`         | `400 Bad Request`           | Falla de Zod (nombre, descripción, color, categoría inexistente en tarea) |
-| `DUPLICATE_NAME`     | `409 Conflict`              | Nombre duplicado global (RF-05) o colisión `E11000` (CL-08)               |
+| `DUPLICATE_NAME`     | `409 Conflict`              | Nombre duplicado global (005-RF-05) o colisión `E11000` (005-CL-08)               |
 | `NOT_FOUND`          | `404 Not Found`             | Recurso inexistente en lectura/edición/eliminación                        |
 | Excepción no mapeada | `500 Internal Server Error` | Fallo imprevisto (constitution E)                                         |
 
@@ -201,7 +201,7 @@ findAll():
   sort por nombre.localeCompare(other, 'es', { sensitivity: 'accent' })
 ```
 
-### 3.4 `TaskService` — relación opcional con categoría (RF-10)
+### 3.4 `TaskService` — relación opcional con categoría (005-RF-10)
 
 ```typescript
 // En create y update, unicamente cuando categoryId es un string no nulo
@@ -240,63 +240,63 @@ type Mode = 'list' | 'create' | 'edit' | 'delete_confirm';
 
 Los títulos deben escribirse literalmente así, porque `.seb/bin/seb verify categorias` filtra con `-t` (regex sobre el nombre del test):
 
-- `server/src/services/category.service.spec.ts`: `RF-01 | creación con color por defecto blanco y nombre recortado`, `RF-01 | descripción vacía o de solo espacios se persiste como null`, `RF-05 | rechaza nombre duplicado ignorando mayúsculas y espacios extremos`, `RF-05 | mapea el error de clave duplicada de la base de datos`, `RF-05 | permite editar una categoría conservando su propio nombre`, `RF-06 | rechaza nombre menor a 3 o mayor a 25 caracteres`, `RF-07 | acepta descripción vacía y rechaza descripción mayor a 100 caracteres`, `RF-08 | rechaza color fuera del catálogo cerrado`, `RF-02 | revalida nombre, descripción y color en la edición`, `RF-04 | devuelve todas las categorías ordenadas alfabéticamente sin distinguir mayúsculas`, `RF-03 | elimina físicamente la categoría`, `RF-03 | desvincula las tareas asociadas al eliminar la categoría`, `RF-03 | libera el nombre para futuras creaciones después de eliminar`, `RNF-01 | repetir la misma edición deja el recurso en el mismo estado`, `RNF-01 | repetir la eliminación de una categoría ya eliminada no altera el estado`, `RNF-02 | el listado no depende del usuario porque el catálogo es global`.
-- `server/src/models/Category.spec.ts`: `RF-05 | declara índice único sobre el nombre normalizado`.
-- `server/src/services/task.service.spec.ts`: `RF-10 | rechaza crear una tarea con categoría inexistente`, `RF-10 | rechaza editar una tarea con categoría inexistente`, `RF-10 | permite crear y editar tareas sin categoría asociada`.
-- `server/src/controllers/task.controller.spec.ts`: `RF-10 | responde 400 con el mensaje de categoría inexistente`.
-- `server/src/controllers/category.controller.spec.ts`: `RF-01 | responde 201 con la categoría creada`, `RF-05 | responde 409 Conflict con payload estructurado de duplicado`, `RF-06 | responde 400 con payload estructurado de nombre`, `RF-07 | responde 400 con payload estructurado de descripción`, `RF-08 | responde 400 con payload estructurado de color`, `RF-03 | responde 204 al eliminar`, `CL-07 | responde 404 al eliminar una categoría inexistente`, `RNF-01 | repetir la eliminación de una categoría inexistente responde 404 sin alterar estado`.
-- `server/src/routes/category.routes.spec.ts`: `RNF-02 | las rutas de categorías montan el middleware de identidad autenticada`.
+- `server/src/services/category.service.spec.ts`: `005-RF-01 | creación con color por defecto blanco y nombre recortado`, `005-RF-01 | descripción vacía o de solo espacios se persiste como null`, `005-RF-05 | rechaza nombre duplicado ignorando mayúsculas y espacios extremos`, `005-RF-05 | mapea el error de clave duplicada de la base de datos`, `005-RF-05 | permite editar una categoría conservando su propio nombre`, `005-RF-06 | rechaza nombre menor a 3 o mayor a 25 caracteres`, `005-RF-07 | acepta descripción vacía y rechaza descripción mayor a 100 caracteres`, `005-RF-08 | rechaza color fuera del catálogo cerrado`, `005-RF-02 | revalida nombre, descripción y color en la edición`, `005-RF-04 | devuelve todas las categorías ordenadas alfabéticamente sin distinguir mayúsculas`, `005-RF-03 | elimina físicamente la categoría`, `005-RF-03 | desvincula las tareas asociadas al eliminar la categoría`, `005-RF-03 | libera el nombre para futuras creaciones después de eliminar`, `005-RNF-01 | repetir la misma edición deja el recurso en el mismo estado`, `005-RNF-01 | repetir la eliminación de una categoría ya eliminada no altera el estado`, `005-RNF-02 | el listado no depende del usuario porque el catálogo es global`.
+- `server/src/models/Category.spec.ts`: `005-RF-05 | declara índice único sobre el nombre normalizado`.
+- `server/src/services/task.service.spec.ts`: `005-RF-10 | rechaza crear una tarea con categoría inexistente`, `005-RF-10 | rechaza editar una tarea con categoría inexistente`, `005-RF-10 | permite crear y editar tareas sin categoría asociada`.
+- `server/src/controllers/task.controller.spec.ts`: `005-RF-10 | responde 400 con el mensaje de categoría inexistente`.
+- `server/src/controllers/category.controller.spec.ts`: `005-RF-01 | responde 201 con la categoría creada`, `005-RF-05 | responde 409 Conflict con payload estructurado de duplicado`, `005-RF-06 | responde 400 con payload estructurado de nombre`, `005-RF-07 | responde 400 con payload estructurado de descripción`, `005-RF-08 | responde 400 con payload estructurado de color`, `005-RF-03 | responde 204 al eliminar`, `005-CL-07 | responde 404 al eliminar una categoría inexistente`, `005-RNF-01 | repetir la eliminación de una categoría inexistente responde 404 sin alterar estado`.
+- `server/src/routes/category.routes.spec.ts`: `005-RNF-02 | las rutas de categorías montan el middleware de identidad autenticada`.
 - `client/tests/categories.spec.ts` (patrón `-g`): `Creación y validación de categorías`, `Edición de categorías con estado local`, `Eliminación de categorías con confirmación`, `Selección de categoría en la creación de tareas`.
 
 ## 4. Decisiones Técnicas Justificadas
 
 - **Decisión 1:** Unicidad global garantizada con un campo sombra `nameKey` (nombre recortado en minúsculas) e índice `unique` en MongoDB.
-  - _Alternativa descartada:_ solo verificación previa en el servicio (deja la carrera de CL-08 abierta) y índice único con collation `strength: 2` (la semántica de acentos quedaría implícita en ICU y no es verificable con los tests unitarios aislados de `vitest` que usa este repositorio).
+  - _Alternativa descartada:_ solo verificación previa en el servicio (deja la carrera de 005-CL-08 abierta) y índice único con collation `strength: 2` (la semántica de acentos quedaría implícita en ICU y no es verificable con los tests unitarios aislados de `vitest` que usa este repositorio).
 - **Decisión 2:** Errores de negocio como `DomainError` con código de dominio; el controlador mapea a `400/404/409`.
   - _Alternativa descartada:_ lanzar errores con código HTTP desde el servicio (violaría el aislamiento de lógica de negocio respecto del transporte HTTP, constitution C) o propagar `ZodError` crudo hasta el controlador (mezclaría contratos y obligaría a cada controlador a leer `error.issues`).
 - **Decisión 3:** `categoryId: string | null` en `TaskSchema` en lugar de embedir la categoría o referenciar por nombre.
-  - _Alternativa descartada:_ referenciar por `nombre` (un cambio de nombre rompería todas las tareas asociadas) y referencia obligatoria (la spec 005 y CL-10 exigen que la tarea pueda quedar sin categoría).
+  - _Alternativa descartada:_ referenciar por `nombre` (un cambio de nombre rompería todas las tareas asociadas) y referencia obligatoria (la spec 005 y 005-CL-10 exigen que la tarea pueda quedar sin categoría).
 - **Decisión 4:** Verificación del cliente exclusivamente con Playwright E2E.
   - _Alternativa descartada:_ instalar `vitest` en `client` para unit tests de React (agregar una dependencia requiere aprobación explícita en la spec, constitution B, y la spec 005 no la contiene).
 - **Decisión 5:** Borradores de edición en `useState` local del componente, aprovechando el desmonte al cerrar el modal (misma técnica de `key` que ya usa `TaskModal`).
-  - _Alternativa descartada:_ guardar el borrador en Zustand (RF-09 exige que los cambios no guardados vivan solo mientras el modal está abierto; el store global los sobreviviría) y usar `useEffect` para inicializar estado (regla `react-hooks/set-state-in-effect` activa en ESLint, ver `MEMORY.md`).
+  - _Alternativa descartada:_ guardar el borrador en Zustand (005-RF-09 exige que los cambios no guardados vivan solo mientras el modal está abierto; el store global los sobreviviría) y usar `useEffect` para inicializar estado (regla `react-hooks/set-state-in-effect` activa en ESLint, ver `MEMORY.md`).
 - **Decisión 6:** La lista se ordena en la capa de servicio con `localeCompare('es', { sensitivity: 'accent' })`.
   - _Alternativa descartada:_ ordenar en el frontend (el contrato exige que la API ya devuelva el orden) o usar `sensitivity: 'base'` (ignoraría los acentos, contradiciendo la Sección 4 de la spec).
-- **Decisión 7 (Riesgo interpretativo, requiere aprobación):** RF-05 exige `409 Conflict`, que no está enumerado en la constitución Sección E (que lista `400/404/500` como mapeo de validación/recurso inexistente/imprevisto). Se interpreta `409` como "código HTTP estándar" compatible, porque un nombre duplicado no es un fallo de formato sino un conflicto de unicidad. Si se interpreta la lista de la Sección E como exhaustiva, la spec 005 debe volver a `seb-clarificador` antes de implementar.
+- **Decisión 7 (Riesgo interpretativo, requiere aprobación):** 005-RF-05 exige `409 Conflict`, que no está enumerado en la constitución Sección E (que lista `400/404/500` como mapeo de validación/recurso inexistente/imprevisto). Se interpreta `409` como "código HTTP estándar" compatible, porque un nombre duplicado no es un fallo de formato sino un conflicto de unicidad. Si se interpreta la lista de la Sección E como exhaustiva, la spec 005 debe volver a `seb-clarificador` antes de implementar.
 
 ## 5. Secuencia de Tareas Atómicas (TDD: Test en Rojo -> Código -> Test en Verde)
 
 _Regla para el Agente Implementador: Ejecuta UNA tarea a la vez en orden de dependencia. Primero escribe el test y verifica que falle (Rojo), luego escribe el código mínimo hasta pasar (Verde). Usa identificadores en inglés y comentarios en español dentro del código; sin emojis._
 
-- [ ] **T1. Crear el contrato compartido de categoría y el flujo de creación con color por defecto** (`RF-01`)
+- [ ] **T1. Crear el contrato compartido de categoría y el flujo de creación con color por defecto** (`005-RF-01`)
   - _Archivos:_ `shared/src/category.schema.ts`, `shared/src/index.ts`, `server/src/models/Category.ts`, `server/src/services/category.service.ts`, `server/src/services/category.service.spec.ts`
-  - _Hecho cuando:_ El comando `CHK-01` de `specs/005_categorias_verificador.md` devuelve exit code `0`.
-- [ ] **T2. Aplicar validaciones de nombre, descripción y color con los mensajes exactos de la spec** (`RF-06`, `RF-07`, `RF-08`, `CL-02`, `CL-03`)
+  - _Hecho cuando:_ El comando `005-CHK-01` de `specs/005_categorias_verificador.md` devuelve exit code `0`.
+- [ ] **T2. Aplicar validaciones de nombre, descripción y color con los mensajes exactos de la spec** (`005-RF-06`, `005-RF-07`, `005-RF-08`, `005-CL-02`, `005-CL-03`)
   - _Archivos:_ `shared/src/category.schema.ts`, `server/src/services/category.service.ts`, `server/src/services/category.service.spec.ts`
-  - _Hecho cuando:_ El comando `CHK-03` devuelve exit code `0`.
-- [ ] **T3. Garantizar la unicidad global de nombre en base de datos y con autoexclusión en edición** (`RF-05`, `CL-01`, `CL-05`, `CL-08`)
+  - _Hecho cuando:_ El comando `005-CHK-03` devuelve exit code `0`.
+- [ ] **T3. Garantizar la unicidad global de nombre en base de datos y con autoexclusión en edición** (`005-RF-05`, `005-CL-01`, `005-CL-05`, `005-CL-08`)
   - _Archivos:_ `server/src/services/category.service.ts`, `server/src/services/category.service.spec.ts`, `server/src/models/Category.spec.ts`, `server/src/services/errors.ts`
-  - _Hecho cuando:_ El comando `CHK-02` devuelve exit code `0`.
-- [ ] **T4. Implementar la edición revalidando todos los campos** (`RF-02`)
+  - _Hecho cuando:_ El comando `005-CHK-02` devuelve exit code `0`.
+- [ ] **T4. Implementar la edición revalidando todos los campos** (`005-RF-02`)
   - _Archivos:_ `server/src/services/category.service.ts`, `server/src/services/category.service.spec.ts`
-  - _Hecho cuando:_ El comando `CHK-04` devuelve exit code `0`.
-- [ ] **T5. Devolver el listado global ordenado alfabéticamente** (`RF-04`)
+  - _Hecho cuando:_ El comando `005-CHK-04` devuelve exit code `0`.
+- [ ] **T5. Devolver el listado global ordenado alfabéticamente** (`005-RF-04`)
   - _Archivos:_ `server/src/services/category.service.ts`, `server/src/services/category.service.spec.ts`
-  - _Hecho cuando:_ El comando `CHK-05` devuelve exit code `0`.
-- [ ] **T6. Eliminar categorías con borrado físico y desvinculación de tareas** (`RF-03`, `CL-06`, `CL-09`)
+  - _Hecho cuando:_ El comando `005-CHK-05` devuelve exit code `0`.
+- [ ] **T6. Eliminar categorías con borrado físico y desvinculación de tareas** (`005-RF-03`, `005-CL-06`, `005-CL-09`)
   - _Archivos:_ `server/src/services/category.service.ts`, `server/src/services/category.service.spec.ts`, `server/src/models/Task.ts`, `shared/src/task.schema.ts`
-  - _Hecho cuando:_ El comando `CHK-06` devuelve exit code `0`.
-- [ ] **T7. Hacer opcional la relación tarea–categoría y rechazar categorías inexistentes** (`RF-10`, `CL-10`)
+  - _Hecho cuando:_ El comando `005-CHK-06` devuelve exit code `0`.
+- [ ] **T7. Hacer opcional la relación tarea–categoría y rechazar categorías inexistentes** (`005-RF-10`, `005-CL-10`)
   - _Archivos:_ `shared/src/task.schema.ts`, `server/src/models/Task.ts`, `server/src/services/task.service.ts`, `server/src/services/task.service.spec.ts`
-  - _Hecho cuando:_ El comando `CHK-07` devuelve exit code `0`.
-- [ ] **T8. Exponer la API HTTP con códigos canónicos, idempotencia e identidad autenticada** (`RF-03`, `RF-05`, `RF-06`, `RF-07`, `RF-08`, `RF-10`, `RNF-01`, `RNF-02`, `CL-07`)
+  - _Hecho cuando:_ El comando `005-CHK-07` devuelve exit code `0`.
+- [ ] **T8. Exponer la API HTTP con códigos canónicos, idempotencia e identidad autenticada** (`005-RF-03`, `005-RF-05`, `005-RF-06`, `005-RF-07`, `005-RF-08`, `005-RF-10`, `005-RNF-01`, `005-RNF-02`, `005-CL-07`)
   - _Archivos:_ `server/src/controllers/category.controller.ts`, `server/src/controllers/category.controller.spec.ts`, `server/src/controllers/task.controller.ts`, `server/src/controllers/task.controller.spec.ts`, `server/src/routes/category.routes.ts`, `server/src/routes/category.routes.spec.ts`, `server/src/index.ts`
-  - _Hecho cuando:_ Los comandos `CHK-08` y `CHK-09` devuelven exit code `0`.
-- [ ] **T9. Construir el modal de categorías con paleta, errores y borrado confirmado** (`RF-01` a `RF-09`, `CL-01` a `CL-05`)
+  - _Hecho cuando:_ Los comandos `005-CHK-08` y `005-CHK-09` devuelven exit code `0`.
+- [ ] **T9. Construir el modal de categorías con paleta, errores y borrado confirmado** (`005-RF-01` a `005-RF-09`, `005-CL-01` a `005-CL-05`)
   - _Archivos:_ `client/src/api/categoriesApi.ts`, `client/src/hooks/useCategories.ts`, `client/src/components/CategoryModal.tsx`, `client/src/store/uiStore.ts`, `client/src/components/Sidebar.tsx`, `client/src/App.tsx`, `client/tests/categories.spec.ts`
-  - _Hecho cuando:_ Los comandos `CHK-10`, `CHK-11` y `CHK-12` devuelven exit code `0`.
-- [ ] **T10. Reemplazar los botones de categoría hardcodeados del TaskModal por el selector dinámico** (`RF-04`, `RF-10`, `CL-10`)
+  - _Hecho cuando:_ Los comandos `005-CHK-10`, `005-CHK-11` y `005-CHK-12` devuelven exit code `0`.
+- [ ] **T10. Reemplazar los botones de categoría hardcodeados del TaskModal por el selector dinámico** (`005-RF-04`, `005-RF-10`, `005-CL-10`)
   - _Archivos:_ `client/src/components/TaskModal.tsx`, `client/tests/categories.spec.ts`
-  - _Hecho cuando:_ El comando `CHK-13` devuelve exit code `0`.
+  - _Hecho cuando:_ El comando `005-CHK-13` devuelve exit code `0`.
 
-> **Gates globales (sin tarea propia):** Tras T10, los comandos `CHK-98` y `CHK-99` deben devolver exit code `0`; la aprobación exige 100% de los controles en `[PASA]`.
+> **Gates globales (sin tarea propia):** Tras T10, los comandos `005-CHK-98` y `005-CHK-99` deben devolver exit code `0`; la aprobación exige 100% de los controles en `[PASA]`.

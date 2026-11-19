@@ -1,20 +1,20 @@
 {
   "tasks": {
     "001_saneamiento_linter_cliente": {
-      "spec_hash": "10b97521ef01a34157b795dd96f038b0ae37ef2c2fa4220498d9a0ea5495bf49",
-      "verifier_hash": "affa8ec67739174af6ea27ad68d66333b8ff5364686cd2d2eaeae11f8063d115"
+      "spec_hash": "9acb0a46cd998d5281798257cba046ca2311b6c0ea7b79b3cee094061d68fc95",
+      "verifier_hash": "91d4ebe1e094e2924249e2fda28eaf159050df23d51c58b0baea79cb3aa813c2"
     },
     "002_integracion_vitest_backend": {
-      "spec_hash": "834a1940a1b05ab0825bf2a929959913eb067aa9daddd488017d37b0e1530aa6",
-      "verifier_hash": "79c37c6532dd64729308f5d41818df0815553e088c8b28bd413f97a824262217"
+      "spec_hash": "b6ee98867ab8086d8740f626948b69d0cae062cf836570f91491974133befca1",
+      "verifier_hash": "e009d32db81941f8bf022c88215a7f69d67e3829dca3964a159dfeff875c3e87"
     },
     "003_sincronizacion_calendario_agenda": {
-      "spec_hash": "baa93e2c935cdba40115c5646315e07835ce2b17733d84d9e63afdb7096cc23e",
-      "verifier_hash": "6feda7e72ca479f640102da9c6574e7abb79b36a32156693b991e6c03250dcb5"
+      "spec_hash": "6ea30e48f1da9b5b5638637fc3d04e82a0abb814a2ec8ca444c032ebe9253a6b",
+      "verifier_hash": "e2945a221b265480e9db4cf287f5670efd815c8455aed733e5d7517a37309985"
     },
     "005_categorias": {
-      "spec_hash": "08145a2d76e533f67ebc3789f0d5886da785d25277805cb02ce005b2997583f8",
-      "verifier_hash": "16f98a11e3f758cb2e7e3194c2b93904b3abf024bbf5cf23ba1de3161304bbd1",
+      "spec_hash": "f417b5123e3990d1b162ea1f5c779a3c2161615b299cc32242981ae4f0734068",
+      "verifier_hash": "8f1b875fa4886cb55a3dcf6f83a044c4b55fb203e9e07050096d10bfd2671120",
       "verified": true,
       "commit_hash": "2f69d9e"
     }

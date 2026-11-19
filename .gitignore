@@ -148,3 +148,4 @@ result
 
 .seb/bin/
 .seb/seb-audit.db*
+.seb/ACTIVE_ROLE
