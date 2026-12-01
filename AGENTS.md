@@ -14,4 +14,35 @@ Este repositorio opera bajo **`seb-harness`** (SDD + Verificación Determinista)
 <!-- END seb-harness:managed -->
 
 ## Instrucciones Propias del Proyecto
-<!-- Escribe aquí directivas específicas de tu proyecto. Todo contenido fuera de los marcadores se conserva intacto en cada actualización. -->
+
+### Comandos Esenciales
+
+Ejecutar siempre con `direnv exec .` para resolver el entorno NixOS (`flake.nix`):
+
+```bash
+direnv exec . pnpm -r build                         # Compilacion global del monorepo
+direnv exec . pnpm --filter server test             # Tests unitarios backend (Vitest + cobertura)
+direnv exec . pnpm --filter client lint             # Linter frontend (ESLint)
+direnv exec . pnpm --filter client exec playwright test  # Tests E2E frontend (requiere dev server)
+```
+
+### Arquitectura (Vista Macro)
+
+- **Stack:** TypeScript, Node.js 22 (NixOS `flake.nix`), `pnpm` workspaces, MongoDB 7 (`docker-compose.yml`).
+- **Estructura raiz:** `shared/` (esquemas Zod y tipos), `server/` (API Express + Mongoose), `client/` (SPA React 19 + Vite + Tailwind v4).
+- **Estilo arquitectonico:** Contratos unicos en `@brienne/shared`; backend en capas (`routes -> controllers -> services -> models`); frontend con separacion entre estado de servidor (TanStack Query) y estado de UI (Zustand).
+- **Sistema visual:** Diseno neoplastico sin bordes redondeados ni sombras difusas (ver `DESIGN.md`).
+
+### Documentacion (Progressive Disclosure)
+
+- **No leas toda la documentacion por adelantado.**
+- Consulta unicamente el archivo correspondiente a tu tarea actual segun este mapa:
+
+| Cuándo leer | Ruta |
+| :--- | :--- |
+| Antes de disenar cambios, tocar arquitectura o agregar dependencias | `docs/constitution.md` |
+| Ante errores de entorno o antes de proponer enfoques tecnicos | `MEMORY.md` |
+| Al crear o modificar componentes visuales y estilos | `DESIGN.md` |
+| Al implementar endpoints, servicios, validacion o errores en backend | `docs/backend/servicios-y-errores.md` |
+| Al consumir APIs, gestionar estado o editar estilos en frontend | `docs/frontend/estado-y-api.md` |
+| Al escribir o depurar tests unitarios (Vitest) o E2E (Playwright) | `docs/testing/estrategia-y-mocks.md` |
